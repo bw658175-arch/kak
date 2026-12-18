@@ -26,10 +26,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Check Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          adb version
+          sdkmanager --version
 
-      - name: Prepare Project
+      - name: Install Android SDK Components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Prepare Royal Chess
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/android@6
@@ -50,13 +58,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build APK
+      - name: Build Royal Chess APK
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug
 
-      - name: Upload Royal Chess APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Royal-Chess-APK
